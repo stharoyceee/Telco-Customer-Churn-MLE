@@ -15,4 +15,3 @@ great-expectations==0.18.21
 pytest
 optuna
 xgboost
-libgomp1

@@ -4,13 +4,15 @@ FROM python:3.11-slim
 # set WD
 WORKDIR /app
 
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
 # Install dependencies
 COPY requirements.txt .
 
 # Install python dependencies
 RUN pip install --upgrade pip \
-    && pip install -r requirements.txt\
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
+    && pip install --no-cache-dir -r requirements.txt
 
 # Copy Entire project
 COPY . .
