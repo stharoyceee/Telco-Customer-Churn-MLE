@@ -28,4 +28,4 @@ jobs:
           context: .
           file: ./dockerfile
           push: true
-          tags: ${{ secrets.DOCKER_USERNAME }}//telco-churn-api:latest
+          tags: ${{ secrets.DOCKER_USERNAME }}/telco-churn-api:latest
