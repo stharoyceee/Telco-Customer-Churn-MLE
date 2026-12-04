@@ -1,0 +1,38 @@
+.PHONY: install train export-model serve test docker-build docker-run docker-pull clean
+
+IMAGE_NAME := beigelord/telco-churn-api:latest
+DATA_PATH := data/raw/WA_Fn-UseC_-Telco-Customer-Churn.csv
+
+install:
+	uv sync
+
+train:
+	uv run scripts/run_pipeline.py \
+		--input $(DATA_PATH) \
+		--target Churn
+
+export-model:
+	@LATEST_META=$$(ls -t mlruns/*/models/*/meta.yaml \vert{} head -n 1); \ MODEL_PATH=$$(dirname "$$LATEST_META"); \ EXP_DIR=$$(dirname $$(dirname "$$MODEL_PATH")); \
+	RUN_ID=$$(grep "source_run_id:" "$$LATEST_META" | awk '{print $$2}'); \ mkdir -p src/serving/model; \ rm -rf src/serving/model/*; \ cp -r "$$MODEL_PATH/artifacts/"* src/serving/model/; \
+	cp "$$EXP_DIR/$$RUN_ID/artifacts/feature_cols.txt" src/serving/model/; \
+	cp artifacts/feature_cols.json src/serving/model/; \
+	echo "Exported $$MODEL_PATH (run$$RUN_ID) to src/serving/model/"
+
+serve:
+	uv run uvicorn src.app.main:app --reload --host 0.0.0.0 --port 8000
+
+test:
+	uv run pytest
+
+docker-build:
+	docker build --platform linux/amd64 -f dockerfile -t $(IMAGE_NAME) .
+
+docker-run:
+	docker run --platform linux/amd64 -p 8000:8000 $(IMAGE_NAME)
+
+docker-pull:
+	docker pull --platform linux/amd64 $(IMAGE_NAME)
+
+clean:
+	find . -type d -name "__pycache__" -exec rm -rf {} +
+	rm -rf .pytest_cache
