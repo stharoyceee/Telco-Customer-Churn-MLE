@@ -28,5 +28,6 @@ ENV PYTHONBUFFERED=1 \
 
 EXPOSE 8000
 
-CMD = ["python", "-m", "uvicorn", "src.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["python", "-m", "uvicorn", "src.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
+# docker pull beigelord/telco-churn-api:latest
